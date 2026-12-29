@@ -7,6 +7,13 @@ A small desktop app that converts Nepalese land-area measurements into square me
 
 The app is written in Rust with [egui/eframe](https://github.com/emilk/egui) and builds as a native desktop application for **Windows** and **macOS** (this is a port of the original C# Windows Forms app).
 
+## Screenshots
+
+| Ropani system (dark) | Bigha system (light) |
+| -------------------- | -------------------- |
+| ![Ropani system in dark mode](docs/screenshots/ropani-dark.png) | ![Bigha system in light mode](docs/screenshots/bigha-light.png) |
+| ![Ropani system in light mode](docs/screenshots/ropani-light.png) | ![Bigha system in dark mode](docs/screenshots/bigha-dark.png) |
+
 ## Features
 
 - Live conversion as you type; values are grouped with thousands separators and shown to two decimals.
@@ -39,6 +46,7 @@ cargo test             # run conversion and formatting tests
 | `src/app.rs`                  | egui user interface, styling and keyboard handling                        |
 | `src/main.rs`                 | Window setup, icon loading and application entry point                    |
 | `assets/`                     | Application icons (`icon.ico`, `icon.icns`, `icon.png`)                   |
+| `docs/screenshots/`           | Screenshots of the app used in this README                                |
 | `scripts/`                    | macOS and Windows packaging scripts                                       |
 | `.github/workflows/build.yml` | GitHub Actions CI for macOS/Windows builds and tagged releases            |
 | `build.rs`                    | Embeds the icon and version metadata into Windows executables             |
