@@ -120,4 +120,3 @@ Exact constants used in `src/lib.rs`:
 - `1 Dhur = 182.25 sq ft = 16.93157904 m²`
 - `1 Durkhi = 1/20 Dhur = 9.1125 sq ft = 0.846578952 m²`
 - `1 m² = 0.3025 Tsubo`
--
