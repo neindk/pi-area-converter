@@ -39,6 +39,14 @@ impl UnitSystem {
     /// Both systems, in display order.
     pub const ALL: [UnitSystem; 2] = [UnitSystem::Ropani, UnitSystem::Bigha];
 
+    /// The other system, used by the keyboard toggle shortcut.
+    pub const fn toggle(self) -> Self {
+        match self {
+            UnitSystem::Ropani => UnitSystem::Bigha,
+            UnitSystem::Bigha => UnitSystem::Ropani,
+        }
+    }
+
     /// Name of the system, as shown on the radio button.
     pub const fn name(self) -> &'static str {
         match self {
@@ -108,6 +116,35 @@ pub fn parse_input(text: &str) -> f64 {
         Ok(value) if value.is_finite() => value,
         _ => 0.0,
     }
+}
+
+/// Keeps characters allowed in a numeric input field: digits, thousands
+/// separators, an optional leading minus sign, and a single decimal point.
+/// Letters (including exponent markers), spaces and other characters are
+/// dropped so non-numeric text cannot be entered.
+pub fn sanitize_numeric_input(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut has_decimal = false;
+    for ch in text.chars() {
+        match ch {
+            '0'..='9' | ',' => out.push(ch),
+            '-' if out.is_empty() => out.push(ch),
+            '.' if !has_decimal => {
+                has_decimal = true;
+                out.push(ch);
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Returns the part of `incoming` that can be appended to `current` without
+/// introducing invalid characters, a second decimal point or a misplaced sign.
+pub fn filter_numeric_input(current: &str, incoming: &str) -> String {
+    let base = sanitize_numeric_input(current);
+    let combined = sanitize_numeric_input(&format!("{current}{incoming}"));
+    combined.strip_prefix(&base).unwrap_or("").to_owned()
 }
 
 /// Rounds to two decimal places using banker's rounding, matching
@@ -325,6 +362,30 @@ mod tests {
         assert_eq!(format_number(0.015), "0.02");
         // Binary floating point: 1.005 is slightly below the midpoint.
         assert_eq!(format_number(1.005), "1.00");
+    }
+
+    #[test]
+    fn numeric_input_filtering() {
+        assert_eq!(sanitize_numeric_input("12.5"), "12.5");
+        assert_eq!(sanitize_numeric_input("-1,234.56"), "-1,234.56");
+        assert_eq!(sanitize_numeric_input("1.2.3"), "1.23");
+        assert_eq!(sanitize_numeric_input("ab12e3 4-5.6"), "12345.6");
+        assert_eq!(sanitize_numeric_input("--.5"), "-.5");
+
+        assert_eq!(filter_numeric_input("", "12.5"), "12.5");
+        assert_eq!(filter_numeric_input("12", ".50"), ".50");
+        assert_eq!(filter_numeric_input("12.5", "3"), "3");
+        assert_eq!(filter_numeric_input("12.5", ".3"), "3");
+        assert_eq!(filter_numeric_input("", "-2,000.25"), "-2,000.25");
+        assert_eq!(filter_numeric_input("12", "-3"), "3");
+        assert_eq!(filter_numeric_input("12.5", "abc"), "");
+        assert_eq!(filter_numeric_input("1,234.56", " 1e2"), "12");
+    }
+
+    #[test]
+    fn unit_system_toggles() {
+        assert_eq!(UnitSystem::Ropani.toggle(), UnitSystem::Bigha);
+        assert_eq!(UnitSystem::Bigha.toggle(), UnitSystem::Ropani);
     }
 
     #[test]

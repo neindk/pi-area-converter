@@ -8,7 +8,9 @@ use eframe::egui::{
     FontId, FontTweak, Frame, Label, Layout, Margin, Response, RichText, Sense, Stroke, StrokeKind,
     TextEdit, TextWrapMode, Theme, ThemePreference, Ui, Vec2, pos2,
 };
-use pi_area_converter::{UnitSystem, convert, format_number, parse_input};
+use pi_area_converter::{
+    UnitSystem, convert, filter_numeric_input, format_number, parse_input, sanitize_numeric_input,
+};
 
 const INPUT_COUNT: usize = 4;
 const SECTION_GAP: f32 = 16.0;
@@ -126,8 +128,22 @@ impl AreaConverterApp {
 
     /// Implements the original form's key handling: Enter, Space and Right
     /// Arrow move to the next field; Backspace and Left Arrow move to the
-    /// previous field when the current one is empty.
+    /// previous field when the current one is empty. Alt+Z (Option+Z on macOS)
+    /// toggles the system; Alt+C / Option+C clears the inputs.
     fn handle_keyboard(&mut self, ctx: &egui::Context) {
+        let (toggle_system, clear) = ctx.input_mut(|input| {
+            (
+                consume_alt_shortcut(input, egui::Key::Z),
+                consume_alt_shortcut(input, egui::Key::C),
+            )
+        });
+        if toggle_system {
+            self.system = self.system.toggle();
+        }
+        if toggle_system || clear {
+            self.reset();
+        }
+
         // Regaining window focus puts the caret back into the first field.
         let window_activated = ctx.input(|input| {
             input
@@ -144,6 +160,24 @@ impl AreaConverterApp {
         else {
             return;
         };
+
+        // Strip non-numeric characters from typed/pasted input before the
+        // TextEdit sees the events, so invalid text is never rendered.
+        let current = self.inputs[focused].clone();
+        ctx.input_mut(|input| {
+            for event in &mut input.events {
+                match event {
+                    egui::Event::Text(text) | egui::Event::Paste(text) => {
+                        *text = filter_numeric_input(&current, text);
+                    }
+                    _ => {}
+                }
+            }
+            input.events.retain(|event| match event {
+                egui::Event::Text(text) | egui::Event::Paste(text) => !text.is_empty(),
+                _ => true,
+            });
+        });
 
         let advance = ctx.input_mut(|input| {
             let advance = input.consume_key(egui::Modifiers::NONE, egui::Key::Enter)
@@ -272,6 +306,10 @@ impl AreaConverterApp {
                             .margin(Margin::symmetric(6, 10))
                             .align(Align2::CENTER_CENTER);
                         let response = ui.add(edit);
+                        let sanitized = sanitize_numeric_input(&self.inputs[index]);
+                        if sanitized != self.inputs[index] {
+                            self.inputs[index] = sanitized;
+                        }
                         if self.pending_focus == Some(index) {
                             response.request_focus();
                         }
@@ -323,6 +361,18 @@ impl eframe::App for AreaConverterApp {
             .bg
             .to_normalized_gamma_f32()
     }
+}
+
+/// Consumes Alt+`key` (Option+`key` on macOS) along with any text event it
+/// produces, so the shortcut never types a character into a focused field.
+fn consume_alt_shortcut(input: &mut egui::InputState, key: egui::Key) -> bool {
+    let pressed = input.consume_key(egui::Modifiers::ALT, key);
+    if pressed {
+        input
+            .events
+            .retain(|event| !matches!(event, egui::Event::Text(_)));
+    }
+    pressed
 }
 
 /// A compact, rounded button with a subtle border (used for "Clear").

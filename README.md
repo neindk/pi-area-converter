@@ -10,12 +10,15 @@ The app is written in Rust with [egui/eframe](https://github.com/emilk/egui) and
 ## Features
 
 - Live conversion as you type; values are grouped with thousands separators and shown to two decimals.
+- Inputs accept numbers only: digits, one decimal point, thousands separators and an optional leading minus; letters, spaces and other characters are ignored.
 - Switch between the Ropani and Bigha systems; switching resets the fields and outputs.
 - Small **Clear** button to reset the inputs.
 - Keyboard navigation that matches the original app:
   - `Enter`, `Space` or `→` moves to the next field.
   - `Backspace` or `←` in an empty field moves to the previous field.
   - Regaining window focus puts the caret back in the first field.
+- Toggle between Ropani and Bigha with `Alt+Z` (`⌥Z` on macOS), or reach the segmented control with `Tab`.
+- Clear all inputs with `Alt+C` (`⌥C` on macOS).
 - Modern fixed-size interface that follows the system light/dark appearance and uses system fonts (SF Pro on macOS, Segoe UI on Windows).
 - Anonymous credit line: `from:PI`.
 
