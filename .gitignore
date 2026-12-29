@@ -1,0 +1,7 @@
+# Rust build output and packaged desktop apps
+/target/
+/dist/
+
+# OS files
+.DS_Store
+Thumbs.db

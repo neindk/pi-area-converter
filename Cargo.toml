@@ -1,0 +1,19 @@
+[package]
+name = "pi-area-converter"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Nepalese land area converter (Ropani and Bigha systems) for Windows and macOS"
+publish = false
+
+[dependencies]
+eframe = "0.38.1"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+
+[build-dependencies]
+tauri-winres = "0.3.7"
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
